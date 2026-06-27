@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a73e8">
+<link rel="manifest" href="manifest.json">
+<title>Cup Quoter 2026</title>
+<style>
+:root{--clr:#1a73e8;--clr2:#1557b0;--bg:#f8f9fa;--card:#fff;--border:#dadce0;--text:#202124;--sub:#5f6368;--price-bg:#e8f0fe;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* TOP BAR */
+.topbar{background:var(--clr);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.topbar-icon{font-size:20px;}
+.topbar h1{font-size:16px;font-weight:600;flex:1;}
+.topbar-reset{background:rgba(255,255,255,.2);border:none;color:#fff;padding:5px 10px;border-radius:16px;font-size:12px;cursor:pointer;}
+.topbar-reset:active{background:rgba(255,255,255,.35);}
+.topbar-quote{background:rgba(255,180,50,.3);border:none;color:#fff;padding:5px 10px;border-radius:16px;font-size:12px;cursor:pointer;font-weight:600;}
+.topbar-quote:active{background:rgba(255,180,50,.5);}
+
+/* CATEGORY PILLS */
+.cat-bar{display:flex;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:48px;z-index:99;}
+.cat-pill{padding:6px 14px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--sub);transition:.2s;}
+.cat-pill.active{color:#fff;}
+.cat-pill.pe.active{background:#1a73e8;border-color:#1a73e8;}
+.cat-pill.dw.active{background:#0f9d58;border-color:#0f9d58;}
+.cat-pill.rw.active{background:#c0392b;border-color:#c0392b;}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--border);position:sticky;top:92px;z-index:98;}
+.tab{flex:1;padding:8px 4px;text-align:center;font-size:12px;font-weight:500;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent;transition:.2s;}
+.tab.active{color:var(--clr);border-bottom-color:var(--clr);}
+.page{display:none;padding:10px;max-width:600px;margin:0 auto;}
+.page.active{display:block;}
+.card{background:var(--card);border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.card-title{font-size:11px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+
+/* SKU SELECT */
+.sku-select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;background:#fff;color:var(--text);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%235f6368'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+.sku-dims{font-size:11px;color:var(--sub);margin-top:4px;padding:0 2px;}
+
+/* PARAM GRID */
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.param-item{background:#f1f3f4;border-radius:8px;padding:8px 10px;}
+.param-label{font-size:10px;color:var(--sub);margin-bottom:3px;font-weight:500;}
+.param-controls{display:flex;align-items:center;gap:5px;}
+.param-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--clr);background:#fff;color:var(--clr);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;}
+.param-btn:active{background:var(--price-bg);}
+.param-val{flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--text);background:none;border:none;width:100%;outline:none;}
+input[type=number].param-val::-webkit-inner-spin-button,input[type=number].param-val::-webkit-outer-spin-button{-webkit-appearance:none;}
+
+/* GSM ROWS */
+.gsm-row{display:flex;align-items:center;gap:6px;background:#f1f3f4;border-radius:8px;padding:6px 8px;margin-top:5px;}
+.gsm-name{font-size:12px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gsm-orig{font-size:10px;color:var(--sub);flex-shrink:0;}
+.gsm-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--clr);background:#fff;color:var(--clr);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;}
+.gsm-btn:active{background:var(--price-bg);}
+.gsm-val{width:42px;text-align:center;font-size:13px;font-weight:600;border:none;background:none;outline:none;}
+.gsm-delta{font-size:11px;min-width:30px;text-align:right;font-weight:500;}
+.gsm-delta.plus{color:#d93025;}
+.gsm-delta.minus{color:#0f9d58;}
+.param-header{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.gsm-reset-btn{font-size:10px;color:var(--clr);background:none;border:none;cursor:pointer;padding:2px 6px;}
+
+/* TOGGLES */
+.toggle-list{display:flex;flex-direction:column;gap:6px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.toggle-label{font-size:13px;flex:1;}
+.toggle-note{font-size:10px;color:var(--sub);}
+.toggle-switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle-switch input{display:none;}
+.toggle-slider{position:absolute;inset:0;border-radius:22px;background:#ccc;cursor:pointer;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.3s;}
+.toggle-switch input:checked+.toggle-slider{background:var(--clr);}
+.toggle-switch input:checked+.toggle-slider::before{transform:translateX(18px);}
+.color-row{display:flex;align-items:center;gap:8px;}
+.color-label{font-size:13px;flex:1;}
+.color-ctrl{display:flex;align-items:center;gap:6px;}
+.color-count{font-size:14px;font-weight:600;min-width:20px;text-align:center;}
+
+/* PRICE BOARD */
+.price-board{background:linear-gradient(135deg,var(--clr),var(--clr2));border-radius:12px;padding:14px;margin-bottom:10px;color:#fff;}
+.price-board-title{font-size:11px;opacity:.85;margin-bottom:10px;text-align:center;text-transform:uppercase;letter-spacing:.5px;}
+.price-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.price-col{background:rgba(255,255,255,.15);border-radius:8px;padding:10px 8px;text-align:center;}
+.price-col-label{font-size:10px;opacity:.85;margin-bottom:4px;}
+.price-amount{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.5px;}
+.price-unit{font-size:10px;opacity:.75;margin-top:2px;}
+.price-delta{font-size:11px;margin-top:4px;padding:2px 6px;border-radius:8px;display:inline-block;}
+.price-delta.up{background:rgba(255,80,80,.3);color:#ffcdd2;}
+.price-delta.down{background:rgba(80,230,130,.3);color:#c8e6c9;}
+.price-delta.zero{display:none;}
+
+/* DETAIL / QTY TABLES */
+.detail-table{width:100%;border-collapse:collapse;font-size:12px;}
+.detail-table tr{border-bottom:1px solid var(--border);}
+.detail-table tr:last-child{border-bottom:none;}
+.detail-table td{padding:6px 3px;}
+.detail-table td:last-child{text-align:right;font-weight:500;}
+.qty-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+.qty-table tr{border-bottom:1px solid var(--border);}
+.qty-table tr:last-child{border-bottom:none;}
+.qty-table td{padding:6px 3px;}
+.qty-table td:last-child{text-align:right;font-weight:500;}
+.surcharge-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+
+/* BASKET */
+.basket-empty{text-align:center;padding:20px 10px;font-size:13px;color:#999;}
+.basket-item{display:flex;align-items:center;gap:6px;background:#f8f9fa;border-radius:6px;padding:6px 8px;margin-bottom:5px;}
+.basket-item-info{flex:1;min-width:0;}
+.basket-item-name{font-size:12px;font-weight:600;color:#202124;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.basket-item-detail{font-size:10px;color:#888;margin-top:1px;}
+.basket-qty-ctrl{display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.basket-qty-btn{width:22px;height:22px;border-radius:50%;border:1px solid var(--clr);background:#fff;color:var(--clr);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:600;padding:0;line-height:1;}
+.basket-qty-btn:active{background:var(--price-bg);}
+.basket-qty-val{font-size:13px;font-weight:600;min-width:28px;text-align:center;}
+.basket-price{font-size:12px;font-weight:600;color:#1F4E79;min-width:60px;text-align:right;flex-shrink:0;}
+.basket-rm{width:22px;height:22px;border-radius:50%;border:1px solid #ccc;background:#fff;color:#999;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;line-height:1;}
+.basket-rm:active{background:#fee;color:#d93025;border-color:#d93025;}
+.basket-total{display:flex;justify-content:space-between;align-items:center;padding:8px 4px 0;margin-top:4px;border-top:1px solid var(--border);}
+.basket-total-label{font-size:12px;font-weight:600;color:var(--sub);}
+.basket-total-amount{font-size:16px;font-weight:800;color:var(--clr);}
+.add-row{display:flex;align-items:center;gap:6px;margin-top:8px;}
+.add-row select{flex:1;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;background:#fff;appearance:none;}
+.add-row input{width:60px;padding:6px 4px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;text-align:center;}
+.add-row button{padding:6px 14px;border-radius:6px;border:none;background:var(--clr);color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.add-row button:active{opacity:.8;}
+.pill{padding:2px 6px;border-radius:8px;font-size:10px;font-weight:500;}
+.pill.active{background:var(--price-bg);color:var(--clr);}
+.pill.inactive{background:#f1f3f4;color:var(--sub);}
+.notes-list{list-style:none;padding:0;}
+.notes-list li{padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--sub);}
+.notes-list li:last-child{border-bottom:none;}
+.notes-list li b{color:var(--text);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;justify-content:center;align-items:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff;border-radius:12px;padding:20px;max-width:400px;width:90%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.modal-title{font-size:15px;font-weight:600;color:var(--clr);margin-bottom:14px;}
+.modal-field{margin-bottom:12px;}
+.modal-field label{display:block;font-size:11px;font-weight:500;color:#5f6368;margin-bottom:3px;}
+.modal-field input,.modal-field select{width:100%;padding:8px 10px;border:1.5px solid #dadce0;border-radius:6px;font-size:13px;font-family:inherit;box-sizing:border-box;}
+.modal-field input:focus,.modal-field select:focus{border-color:var(--clr);outline:none;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+.modal-btn{background:var(--clr);color:#fff;border:none;padding:8px 18px;border-radius:6px;font-size:13px;cursor:pointer;}
+.modal-btn:active{background:var(--clr2);}
+.modal-btn-cancel{background:#f1f3f4;color:#5f6368;border:none;padding:8px 18px;border-radius:6px;font-size:13px;cursor:pointer;}
+
+@media(max-width:360px){.price-amount{font-size:24px;}.param-grid{grid-template-columns:1fr;}}
+
+/* QUOTATION OVERLAY (iframe) */
+.quote-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;background:#fff;}
+.quote-overlay.show{display:flex;flex-direction:column;}
+.quote-overlay .qbar{background:#1F4E79;color:#fff;display:flex;align-items:center;padding:6px 14px;gap:8px;flex-shrink:0;}
+.quote-overlay .qbar .qtitle{font-size:14px;font-weight:600;flex:1;}
+.quote-overlay .qbar button{background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 14px;border-radius:4px;font-size:12px;cursor:pointer;}
+.quote-overlay .qbar button:active{background:rgba(255,255,255,.4);}
+.quote-overlay iframe{flex:1;width:100%;border:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <span class="topbar-icon" id="topIcon">☕</span>
+  <h1><span id="catLabel">PE</span> Cup Quoter 2026</h1>
+  <button class="topbar-quote" onclick="showQuotationDialog()">📄 Quotation</button>
+  <button class="topbar-reset" onclick="resetAll()">Reset</button>
+</div>
+
+<!-- CATEGORY PILLS -->
+<div class="cat-bar">
+  <div class="cat-pill pe active" data-cat="pe" onclick="switchCategory('pe')">PE Cups</div>
+  <div class="cat-pill dw" data-cat="dw" onclick="switchCategory('dw')">DW Cups</div>
+  <div class="cat-pill rw" data-cat="rw" onclick="switchCategory('rw')">RW Cups</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Quote</div>
+  <div class="tab" onclick="showTab(1)">Detail</div>
+  <div class="tab" onclick="showTab(2)">Notes</div>
+</div>
+
+<!-- TAB 0: QUOTE -->
+<div class="page active" id="tab0">
+  <div class="card">
+    <div class="card-title">Select Item</div>
+    <select class="sku-select" id="skuSel" onchange="onSkuChange()"></select>
+    <div class="sku-dims" id="skuDims"></div>
+    <div class="add-row">
+      <select id="basketType">
+        <option value="printed">Printed</option>
+        <option value="plain">Plain</option>
+      </select>
+      <input type="number" id="basketQty" value="1000" min="1" step="100">
+      <button onclick="addToBasket()">+ Add</button>
+    </div>
+  </div>
+  <div class="price-board">
+    <div class="price-board-title" id="priceBoardTitle">FOB Price / Carton (USD)</div>
+    <div class="price-cols">
+      <div class="price-col">
+        <div class="price-col-label" id="labelPrint">Printed Cups</div>
+        <div class="price-amount" id="pricePrint">—</div>
+        <div class="price-unit">USD / ctn</div>
+        <div class="price-delta" id="deltaPrint"></div>
+      </div>
+      <div class="price-col">
+        <div class="price-col-label" id="labelPlain">White Cups</div>
+        <div class="price-amount" id="priceWhite">—</div>
+        <div class="price-unit">USD / ctn</div>
+        <div class="price-delta" id="deltaWhite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Global Parameters</div>
+    <div class="param-grid" id="paramGrid"></div>
+    <div class="param-header">
+      <div class="card-title" style="margin-bottom:0;" id="gsmSkLabel">GSM Adjustments</div>
+      <button class="gsm-reset-btn" onclick="resetCurrentGSM()">Reset</button>
+    </div>
+    <div id="singleGSMRow"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Options</div>
+    <div class="toggle-list">
+      <div class="toggle-row">
+        <div><div class="toggle-label" id="togWhiteLabel">White Carton</div><div class="toggle-note">+$0.10 / ctn</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="togWhite" onchange="recalc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">20GP (vs 40HQ)</div><div class="toggle-note" id="note20gp">Surcharge varies</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="tog20gp" onchange="recalc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Extra Print Color</div><div class="toggle-note" id="noteColor">+$0.10~0.20 per extra color</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="togColor" onchange="onColorToggle()"><span class="toggle-slider"></span></label>
+      </div>
+      <div id="colorCountRow" style="display:none;" class="toggle-row">
+        <div class="color-label" style="font-size:12px;color:var(--sub)">Extra colors (beyond 3)</div>
+        <div class="color-ctrl">
+          <button class="param-btn" onclick="changeColor(-1)">−</button>
+          <div class="color-count" id="colorCount">1</div>
+          <button class="param-btn" onclick="changeColor(1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="surcharge-pills" id="pillRow"></div>
+  </div>
+
+  <!-- BASKET -->
+  <div class="card" id="basketCard">
+    <div class="param-header">
+      <div class="card-title" style="margin-bottom:0;">Quotation Items</div>
+      <button class="gsm-reset-btn" onclick="clearBasket()" style="color:#d93025;">Clear All</button>
+    </div>
+    <div id="basketList"><div class="basket-empty">No items added yet. Select a product and click "+ Add"</div></div>
+    <div id="basketTotal" style="display:none;">
+      <div class="basket-total">
+        <div class="basket-total-label">Total Items: <span id="basketCount">0</span></div>
+        <div class="basket-total-amount">USD $<span id="basketTotalAmount">0.00</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 1: DETAIL -->
+<div class="page" id="tab1">
+  <div class="card">
+    <div class="card-title">Cost Breakdown (RMB / ctn)</div>
+    <table class="detail-table" id="costTable"></table>
+  </div>
+  <div class="card">
+    <div class="card-title">Container Quantity</div>
+    <table class="qty-table" id="qtyTable"></table>
+  </div>
+</div>
+
+<!-- TAB 2: NOTES -->
+<div class="page" id="tab2">
+  <div class="card" id="notesCard">
+    <div class="card-title">Pricing Notes</div>
+    <ul class="notes-list" id="notesList"></ul>
+  </div>
+  <div class="card" id="formulaCard">
+    <div class="card-title">Formula</div>
+    <ul class="notes-list" id="formulaList"></ul>
+  </div>
+  <div class="card" style="text-align:center;padding:14px;">
+    <div style="font-size:12px;color:var(--sub)">Juxian Hengyu Flying Dragon Industry</div>
+    <div style="font-size:11px;color:var(--sub);margin-top:3px;">Cup Quoter 2026 · Unified</div>
+  </div>
+</div>
+
+<!-- QUOTATION MODAL -->
+<div class="modal-overlay" id="quoteModal">
+  <div class="modal-box">
+    <div class="modal-title">📄 Customer Information</div>
+    <div class="modal-field"><label>Customer Company Name *</label><input type="text" id="qCustomer" placeholder="Enter customer company name"></div>
+    <div class="modal-field"><label>Attn / Contact Person</label><input type="text" id="qAttn" placeholder="Contact person name"></div>
+    <div class="modal-field"><label>Tel / Email</label><input type="text" id="qTel" placeholder="Phone or email"></div>
+    <div class="modal-field"><label>Port of Destination</label><input type="text" id="qDest" placeholder="Destination port (e.g. Los Angeles)"></div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeQuotationDialog()">Cancel</button>
+      <button class="modal-btn" onclick="generateQuotation()">Generate</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTATION OVERLAY (iframe) -->
+<div class="quote-overlay" id="quoteOverlay">
+  <div class="qbar">
+    <span class="qtitle">Quotation Preview</span>
+    <button onclick="printQuoteOverlay()">🖨️ Print / PDF</button>
+    <button onclick="closeQuoteOverlay()">✕ Close</button>
+  </div>
+  <iframe id="quoteFrame" style="width:100%;border:none;"></iframe>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// SKU DATA: PE / DW / RW
+// ═══════════════════════════════════════════════════════════════════════════
+
+var SKU_DATA = {};
+
+// ── PE (Polyethylen Coated) Cups ──
+SKU_DATA.pe = {
+  label: 'PE',
+  icon: '\u2615',
+  themeColor: '#1a73e8',
+  themeClr2: '#1557b0',
+  plainLabel: 'White Cups',
+  params: [
+    {key:'fan',   label:'Fan ¥/t',  step:50,  decimals:0, min:1000, max:20000},
+    {key:'bottom',label:'Bottom ¥/t',step:50,  decimals:0, min:1000, max:20000},
+    {key:'exrate',label:'ExRate',   step:0.05,decimals:2, min:1,    max:20},
+    {key:'margin',label:'Margin ¥', step:1000,decimals:0, min:0,    max:200000},
+    {key:'depre', label:'Depre',    step:0.1, decimals:1, min:0,    max:10},
+    {key:'pumpe', label:'PumpE ¥', step:100, decimals:0, min:0,    max:50000},
+  ],
+  defaults: {fan:6300, bottom:6300, exrate:6.75, margin:10000, depre:1.0, pumpe:1580},
+  notes: [
+    '<b>Packing:</b> Base price on yellow carton. White carton: <b>+US$0.10/ctn</b>',
+    '<b>Container:</b> Base on 40HQ. 20GP: ≤3oz <b>$0</b> / 4oz <b>+$0.20</b> / 5-7oz <b>+$0.30</b> / 8oz <b>+$0.40</b> / 9-32oz <b>+$0.50</b> /ctn',
+    '<b>Printing:</b> Base on 1-3 colors. Extra: 3-9oz <b>+$0.10</b> / 10-32oz <b>+$0.20</b> /ctn',
+    '<b>Fan GSM:</b> ±10 gsm adjusts paper cost by ratio.',
+  ],
+  formulas: [
+    'Paper cost = (fan_area × fan_gsm × fan_price + bottom_area × bottom_gsm × bottom_price) / 10¹² × pcs/ctn',
+    'Cost/Print ctn = Paper + Print-Cut + Form-Pack-Trans + Depre + PumpE/qty_40HC',
+    'Cost/White ctn = Paper + Form-Pack-Trans + Depre + PumpE/qty_40HC + Gap',
+    'Price = Cost / ExRate + Margin / (qty_40HC × ExRate)',
+  ],
+  skus: [
+    {n:"3oz", d:[57,40,60],   fg:170,bg:190, cp0:19.7481, pc:1.67,   fp:8.6406,  dc0:3.0215, wg:0.9719, pp:5.4125, pw:5.3091, q2:1365, q4:3352.5, pm0:11295313642.64, fa:9142.0346,  ba:1256.6371,  oz:3,  pcsDisp:1000},
+    {n:"4oz", d:[62,46,62],   fg:210,bg:190, cp0:25.1989, pc:1.3309, fp:10.0226, dc0:3.9608, wg:0.3803, pp:6.6952, pw:6.5544, q2:1007, q4:2474.5,  pm0:15904680375.14,fa:10518.0522,  ba:1661.9025,  oz:4,  pcsDisp:1000},
+    {n:"5oz", d:[62,46,80],   fg:210,bg:190, cp0:29.9138, pc:2.29,   fp:10.4621, dc0:3.9608, wg:0.5922, pp:7.6756, pw:7.4241, q2:923,  q4:2233.9,  pm0:19944630297.58,fa:13571.6803,  ba:1661.9025,  oz:5,  pcsDisp:1000},
+    {n:"6ozA-1000",d:[70,46,80],  fg:210,bg:190, cp0:31.9694, pc:1.2824, fp:10.2351, dc0:5.0745, wg:0.4275, pp:8.141,  pw:8.0143, q2:738,  q4:1812.2,  pm0:21274654963.4, fa:14576.9899,  ba:1661.9025,  oz:6,  pcsDisp:1000},
+    {n:"6ozA-2500",d:[70,46,80],  fg:210,bg:190, cp0:79.9236, pc:3.2059, fp:21.3408, dc0:12.6863,wg:1.0686, pp:19.4903,pw:19.1737,q2:340,  q4:804.0,   pm0:21274654963.4, fa:14576.9899,  ba:1661.9025,  oz:6,  pcsDisp:2500},
+    {n:"6ozA-3000",d:[70,46,80],  fg:210,bg:190, cp0:95.9083, pc:3.8471, fp:24.1342, dc0:15.2235,wg:1.2824, pp:22.9594,pw:22.5795,q2:294,  q4:730.0,   pm0:21274654963.4, fa:14576.9899,  ba:1661.9025,  oz:6,  pcsDisp:3000},
+    {n:"6ozB-1000",d:[70,46,80],  fg:210,bg:190, cp0:32.1776, pc:1.2923, fp:9.7019,  dc0:5.1076, wg:0.4308, pp:7.9329, pw:7.8052, q2:895,  q4:2198.4,  pm0:21274654963.4, fa:14576.9899,  ba:1661.9025,  oz:6,  pcsDisp:1000},
+    {n:"6ozB-2500",d:[70,46,80],  fg:210,bg:190, cp0:79.9236, pc:3.2307, fp:19.641,  dc0:12.7689,wg:1.0769, pp:18.8802,pw:18.5611,q2:423,  q4:975.0,   pm0:21274654963.4, fa:14576.9899,  ba:1661.9025,  oz:6,  pcsDisp:2500},
+    {n:"6ozB-3000",d:[70,46,80],  fg:210,bg:190, cp0:95.9083, pc:3.8769, fp:22.4953, dc0:15.3227,wg:1.2923, pp:22.3805,pw:21.9976,q2:356,  q4:860.0,   pm0:21274654963.4, fa:14576.9899,  ba:1661.9025,  oz:6,  pcsDisp:3000},
+    {n:"6.5oz",d:[70,46,85],   fg:210,bg:190, cp0:33.7069, pc:1.3651, fp:10.8351, dc0:5.3503, wg:0.455,  pp:8.5404, pw:8.4055, q2:738,  q4:1812.2,  pm0:22479989816.81,fa:15488.0518,  ba:1661.9025,  oz:6.5,pcsDisp:1000},
+    {n:"7ozA", d:[73,52,77],   fg:260,bg:190, cp0:41.538,  pc:1.6324, fp:10.5938, dc0:6.5933, wg:0.5441, pp:9.9069, pw:9.7456, q2:724,  q4:1777.8,  pm0:27306870999.86,fa:15118.9146,  ba:2123.7166,  oz:7,  pcsDisp:1000},
+    {n:"7ozB-1000",d:[70,46,92],  fg:210,bg:190, cp0:34.948,  pc:1.4341, fp:10.2351, dc0:5.5473, wg:0.478,  pp:8.6748, pw:8.5331, q2:738,  q4:1812.2,  pm0:24167458611.57,fa:16763.5384,  ba:1661.9025,  oz:7,  pcsDisp:1000},
+    {n:"7ozB-2500",d:[70,46,92],  fg:210,bg:190, cp0:87.3701, pc:3.5851, fp:21.3408, dc0:5.5473, wg:1.195,  pp:19.592, pw:19.238, q2:340,  q4:804.0,   pm0:24167458611.57,fa:16763.5384,  ba:1661.9025,  oz:7,  pcsDisp:2500},
+    {n:"8ozA", d:[80,57,90],   fg:260,bg:210, cp0:50.3581, pc:1.6965, fp:13.6796, dc0:8.0425, wg:0.6786, pp:12.3428,pw:12.192, q2:502,  q4:1214.2,  pm0:35100627517.26,fa:19367.9187,  ba:2551.7586,  oz:8,  pcsDisp:1000},
+    {n:"8ozB", d:[81,56,90],   fg:280,bg:210, cp0:54.1894, pc:1.8544, fp:14.4998, dc0:8.6015, wg:0.7418, pp:13.3939,pw:13.2291,q2:425,  q4:1028.1,  pm0:37423569034.62,fa:19367.9187,  ba:2463.0086,  oz:8,  pcsDisp:1000},
+    {n:"8ozD", d:[76,52,94],   fg:280,bg:210, cp0:51.5777, pc:1.7907, fp:13.1456, dc0:8.1869, wg:0.7163, pp:12.3131,pw:12.1539,q2:569,  q4:1376.5,  pm0:36148962063.2, fa:18899.8214,  ba:2123.7166,  oz:8,  pcsDisp:1000},
+    {n:"9ozC", d:[73,48,102],  fg:210,bg:210, cp0:37.9777, pc:1.6272, fp:11.418,  dc0:6.2435, wg:0.5424, pp:9.5033, pw:9.3426, q2:676,  q4:1683.0,  pm0:28042738813.48,fa:18386.7683,  ba:1809.5574,  oz:9,  pcsDisp:1000},
+    {n:"9ozA", d:[75,52,85],   fg:250,bg:210, cp0:45.7648, pc:1.8116, fp:11.5259, dc0:7.2767, wg:0.6039, pp:10.8869,pw:10.708, q2:663,  q4:1629.2,  pm0:29516552604.26,fa:16956.7463,  ba:2123.7166,  oz:9,  pcsDisp:1000},
+    {n:"9ozB", d:[72,42,116],  fg:190,bg:190, cp0:41.0524, pc:1.7653, fp:11.9059, dc0:6.5344, wg:0.5802, pp:10.2468,pw:10.0713,q2:605,  q4:1464.3,  pm0:26522710623.97,fa:20772.2106,  ba:1385.4424,  oz:9,  pcsDisp:1000},
+    {n:"10ozA",d:[90,60,95],   fg:320,bg:210, cp0:71.8995, pc:2.4845, fp:17.4708, dc0:11.4126,wg:0.5466, pp:17.4732,pw:17.1861,q2:322,  q4:789.0,   pm0:48866531248.79,fa:22383.8477,  ba:2827.4334,  oz:10, pcsDisp:1000},
+    {n:"12ozA",d:[90,60,111],  fg:320,bg:210, cp0:79.562,  pc:2.7885, fp:17.5708, dc0:12.6289,wg:0.6135, pp:18.8484,pw:18.5262,q2:322,  q4:789.0,   pm0:56466672196.36,fa:26153.7588,  ba:2827.4334,  oz:12, pcsDisp:1000},
+    {n:"12ozE",d:[80,51,116],  fg:280,bg:210, cp0:63.8872, pc:2.2233, fp:14.3806, dc0:10.0361,wg:0.9782, pp:15.043, pw:14.8585,q2:434,  q4:1051.5,  pm0:44809015896.43,fa:23869.821,   ba:2042.8206,  oz:12, pcsDisp:1000},
+    {n:"16ozA",d:[90,60,136],  fg:320,bg:210, cp0:91.7224, pc:3.2678, fp:18.1708, dc0:14.682, wg:0.7843, pp:21.1141,pw:20.7461,q2:322,  q4:789.0,   pm0:68341892426.93,fa:32044.2451,  ba:2827.4334,  oz:16, pcsDisp:1000},
+    {n:"20oz", d:[90,60,150],  fg:320,bg:210, cp0:106.7784,pc:3.8198, fp:22.6598, dc0:16.949, wg:1.6807, pp:25.0476,pw:24.7307,q2:250,  q4:613.9,   pm0:74992015756.05,fa:35342.9174,  ba:2827.4334,  oz:20, pcsDisp:1000},
+    {n:"22oz", d:[90,62,168],  fg:320,bg:210, cp0:118.9685,pc:5.9218, fp:34.5586, dc0:18.8839,wg:1.5837, pp:29.0893,pw:28.4466,q2:262,  q4:642.6,   pm0:84859730006.64,fa:40111.855,   ba:3019.0705,  oz:22, pcsDisp:1000},
+    {n:"32oz", d:[105,73,170], fg:320,bg:210, cp0:138.5315,pc:7.2004, fp:39.5529, dc0:21.9891,wg:0.001,  pp:34.3108,pw:33.2442,q2:197,  q4:476.1,   pm0:101362377200.47,fa:47532.2968,  ba:4185.3868,  oz:32, pcsDisp:1000},
+  ],
+  calc: function(s, st){
+    var costPaper = (s.cp0 || 0) * ((s.fa * (s.fg + (st.gsm[0]||0)) * (st.fan||6300) + s.ba * s.bg * (st.bottom||6800)) / (s.pm0||1));
+    var depreCtn = (s.dc0||0) * (st.depre||1);
+    var pumpCtn = s.q4 > 0 ? (st.pumpe||1580) / s.q4 : 0;
+    var cp = costPaper + (s.pc||0) + (s.fp||0) + depreCtn + pumpCtn;
+    var cw = costPaper + (s.fp||0) + depreCtn + pumpCtn + (s.wg||0);
+    var mc = (st.margin||10000) / (s.q4 * (st.exrate||6.75));
+    return {bp: cp/(st.exrate||6.75) + mc, bw: cw/(st.exrate||6.75) + mc, cp:costPaper, dc:depreCtn, pc:pumpCtn, cpr:cp, cwr:cw, mc:mc, refPaper:s.cp0};
+  },
+  getSKU: function(){return this.skus[state.skuIdx];},
+  getGSMLabel: function(){var s=this.getSKU(); return s?'Fan GSM \u2014 '+s.n:'GSM';},
+  getGSMRows: function(s, st){
+    var ni = s.fg + (st.gsm[0]||0), di = st.gsm[0]||0;
+    return '<div class="gsm-row"><div class="gsm-name">Fan</div><div class="gsm-orig">orig:'+s.fg+'</div><button class="gsm-btn" onclick="changeGSM(0,-10)">−</button><input type="number" class="gsm-val" id="gsmv0" value="'+ni+'" onchange="onGSMInput(0,this.value)"><button class="gsm-btn" onclick="changeGSM(0,10)">+</button><div class="gsm-delta'+(di>0?' plus':di<0?' minus':'')+'">'+(di===0?'—':(di>0?'+':'')+di)+'</div></div>';
+  },
+  getSkuDesc: function(s){ return 'Dims: '+s.d[0]+'×'+s.d[1]+'×'+s.d[2]+' mm  |  Fan: '+s.fg+' gsm  |  Bottom: '+s.bg+' gsm  |  '+s.pcsDisp+' pcs/ctn'; },
+  get20GPSurcharge: function(oz){
+    if(oz<=3)return 0; if(oz<5)return 0.2; if(oz<8)return 0.3; if(oz<9)return 0.4; return 0.5;
+  },
+  getColorRate: function(oz){ return oz<10 ? 0.10 : 0.20; },
+  getRefPrices: function(s){ return {pp:s.pp||0,pw:s.pw||0}; },
+  getExtraPills: function(s, st){
+    return [{label:'GSM Δ:'+((st.gsm[0]||0)>=0?'+':'')+(st.gsm[0]||0),active: (st.gsm[0]||0)!==0}];
+  },
+};
+
+// ── DW (Double Wall) Cups ──
+SKU_DATA.dw = {
+  label: 'DW',
+  icon: '\uD83E\uDD64',
+  themeColor: '#0f9d58',
+  themeClr2: '#0b8043',
+  plainLabel: 'White Cups',
+  params: [
+    {key:'fan',   label:'Fan ¥/t',   step:50,  decimals:0, min:1000, max:30000},
+    {key:'wall',  label:'Wall ¥/t',  step:50,  decimals:0, min:1000, max:30000},
+    {key:'bottom',label:'Bottom ¥/t',step:50,  decimals:0, min:1000, max:30000},
+    {key:'exrate',label:'ExRate',    step:0.05,decimals:2, min:1,    max:20},
+    {key:'margin',label:'Margin ¥',  step:1000,decimals:0, min:0,    max:200000},
+    {key:'depre', label:'Depre',     step:0.1, decimals:1, min:0,    max:10},
+  ],
+  defaults: {fan:6400, wall:6200, bottom:6800, exrate:6.75, margin:10000, depre:1.0, pumpe:0},
+  notes: [
+    '<b>Packing:</b> Base on yellow carton. White carton: <b>+US$0.10/ctn</b>',
+    '<b>Container:</b> Base on 40HQ. 20GP: 4oz <b>+$0.20</b> / 6-7oz <b>+$0.30</b> / 8oz <b>+$0.40</b> / 10-22oz <b>+$0.50</b> /ctn',
+    '<b>Printing:</b> Base on 1-3 colors. Extra: 4-8oz <b>+$0.10</b> / 10-22oz <b>+$0.20</b> /ctn',
+    '<b>Fan (Innercup) GSM:</b> ±10 gsm per step. Inner cup paper.',
+    '<b>Outwall GSM:</b> ±10 gsm per step. Outer wall paper.',
+  ],
+  formulas: [
+    'Paper cost = cp0 × newMetric / origMetric (3-component ratio)',
+    'newMetric = FanPrice × InnerGSM × InnerArea + WallPrice × OutwallGSM × OutwallArea + BottomPrice × BottomGSM × BottomArea',
+    'Cost/Print ctn = Paper + Print-Cut + Form-Pack-Trans + Depre',
+    'Cost/White ctn = Paper + Form-Pack-Trans + Depre',
+  ],
+  skus: [
+    {n:"4ozA", d:[62,46,62],   ig:210,og:230,bg:190, cp0:20.5342, pc:0.9175, fp:15.0033, dc0:3.2227, wg:0, ki:2208791, ko:2540110, kb:315761, oz:4,  pcsDisp:500, pp:6.9085, pw:6.7726, q2:678, q4:1665},
+    {n:"8ozA", d:[80,57,90],   ig:280,og:250,bg:210, cp0:43.0567, pc:1.4843, fp:15.1511, dc0:6.7676, wg:0, ki:5423017, ko:5084079, kb:535869, oz:8,  pcsDisp:500, pp:11.6709,pw:11.4510,q2:383, q4:940},
+    {n:"10ozA",d:[90,60,95],   ig:320,og:280,bg:210, cp0:57.3600, pc:1.8426, fp:15.3578, dc0:9.0215, wg:0, ki:7162831, ko:6580851, kb:593761, oz:10, pcsDisp:500, pp:14.1941,pw:13.9211,q2:381, q4:947},
+    {n:"12ozA",d:[90,60,109],  ig:320,og:280,bg:210, cp0:64.6311, pc:2.1599, fp:17.5868, dc0:10.1749,wg:0, ki:8218406, ko:7550661, kb:593761, oz:12, pcsDisp:500, pp:16.2651,pw:15.9451,q2:310, q4:760},
+    {n:"16ozA",d:[90,60,136],  ig:320,og:280,bg:210, cp0:75.8407, pc:2.5750, fp:19.9115, dc0:11.9501,wg:0, ki:10254158,ko:9421008, kb:593761, oz:16, pcsDisp:500, pp:18.9767,pw:18.5952,q2:262, q4:650},
+    {n:"20oz", d:[90,60,150],  ig:320,og:280,bg:210, cp0:86.9667, pc:2.7566, fp:29.0720, dc0:13.7021,wg:0, ki:11309734,ko:10390818,kb:593761, oz:20, pcsDisp:500, pp:23.0672,pw:22.6589,q2:221, q4:499},
+    {n:"22oz", d:[90,60,150],  ig:320,og:280,bg:210, cp0:95.0776, pc:3.4321, fp:29.0720, dc0:14.9883,wg:0, ki:11309734,ko:10390818,kb:593761, oz:22, pcsDisp:500, pp:24.5595,pw:24.0510,q2:210, q4:499},
+  ],
+  calc: function(s, st){
+    var fan=st.fan||6400, wall=st.wall||6200, bottom=st.bottom||6800;
+    var ig = s.ig + (st.gsm[0]||0), og = s.og + (st.gsm[1]||0);
+    var origMetric = 6400*s.ki + 6200*s.ko + 6800*s.kb;
+    var newMetric = fan*(ig/s.ig)*s.ki + wall*(og/s.og)*s.ko + bottom*s.kb;
+    var pr = newMetric/origMetric;
+    var costPaper = s.cp0 * pr;
+    var depreCtn = s.dc0 * (st.depre||1);
+    var cp = costPaper + s.pc + s.fp + depreCtn;
+    var cw = costPaper + s.fp + depreCtn + s.wg;
+    var mc = (st.margin||10000) / (s.q4 * (st.exrate||6.75));
+    return {bp: cp/(st.exrate||6.75)+mc, bw: cw/(st.exrate||6.75)+mc, cp:costPaper, dc:depreCtn, pc:0, cpr:cp, cwr:cw, mc:mc};
+  },
+  getSKU: function(){return this.skus[state.skuIdx];},
+  getGSMLabel: function(){var s=this.getSKU(); return s?'GSM \u2014 '+s.n:'GSM Adjustments';},
+  getGSMRows: function(s, st){
+    var ni=s.ig+(st.gsm[0]||0), no=s.og+(st.gsm[1]||0);
+    var di=st.gsm[0]||0, dout=st.gsm[1]||0;
+    return '<div class="gsm-row"><div class="gsm-name">Innercup</div><div class="gsm-orig">orig:'+s.ig+'</div><button class="gsm-btn" onclick="changeGSM(0,-10)">−</button><input type="number" class="gsm-val" id="gsmv0" value="'+ni+'" onchange="onGSMInput(0,this.value)"><button class="gsm-btn" onclick="changeGSM(0,10)">+</button><div class="gsm-delta'+(di>0?' plus':di<0?' minus':'')+'">'+(di===0?'—':(di>0?'+':'')+di)+'</div></div>'+
+      '<div class="gsm-row"><div class="gsm-name">Outwall</div><div class="gsm-orig">orig:'+s.og+'</div><button class="gsm-btn" onclick="changeGSM(1,-10)">−</button><input type="number" class="gsm-val" id="gsmv1" value="'+no+'" onchange="onGSMInput(1,this.value)"><button class="gsm-btn" onclick="changeGSM(1,10)">+</button><div class="gsm-delta'+(dout>0?' plus':dout<0?' minus':'')+'">'+(dout===0?'—':(dout>0?'+':'')+dout)+'</div></div>';
+  },
+  getSkuDesc: function(s){ return 'Dims: '+s.d[0]+'×'+s.d[1]+'×'+s.d[2]+' mm  |  Inner: '+s.ig+'  |  Outwall: '+s.og+'  |  Bottom: '+s.bg+'  |  500 pcs/ctn'; },
+  get20GPSurcharge: function(oz){
+    if(oz<=4)return 0.2; if(oz<=7)return 0.3; if(oz<=8)return 0.4; return 0.5;
+  },
+  getColorRate: function(oz){ return oz<=8 ? 0.10 : 0.20; },
+  getRefPrices: function(s){ return {pp:s.pp||0,pw:s.pw||0}; },
+  getExtraPills: function(s, st){
+    return [
+      {label:'Inner Δ:'+((st.gsm[0]||0)>=0?'+':'')+(st.gsm[0]||0),active:(st.gsm[0]||0)!==0},
+      {label:'Outwall Δ:'+((st.gsm[1]||0)>=0?'+':'')+(st.gsm[1]||0),active:(st.gsm[1]||0)!==0}
+    ];
+  },
+};
+
+// ── RW (Ripple Wall) Cups ──
+SKU_DATA.rw = {
+  label: 'RW',
+  icon: '\u2615',
+  themeColor: '#c0392b',
+  themeClr2: '#a93226',
+  plainLabel: 'Kraft Cups',
+  params: [
+    {key:'fan',   label:'Fan ¥/t',   step:50,  decimals:0, min:1000, max:30000},
+    {key:'bottom',label:'Bottom ¥/t',step:50,  decimals:0, min:1000, max:30000},
+    {key:'exrate',label:'ExRate',    step:0.05,decimals:2, min:1,    max:20},
+    {key:'margin',label:'Margin ¥',  step:1000,decimals:0, min:0,    max:200000},
+    {key:'depre', label:'Depre',     step:0.1, decimals:1, min:0,    max:10},
+  ],
+  defaults: {fan:6400, bottom:6800, exrate:6.75, margin:10000, depre:1.0, pumpe:0},
+  notes: [
+    '<b>Packing:</b> Base on yellow carton. White carton: <b>+US$0.10/ctn</b>',
+    '<b>Container:</b> Base on 40HQ. 20GP: 4oz <b>+$0.20</b> / 8oz <b>+$0.40</b> / 10-22oz <b>+$0.50</b> /ctn',
+    '<b>Printing:</b> Base on 1-3 colors. Extra: 4-8oz <b>+$0.10</b> / 10-22oz <b>+$0.20</b> /ctn',
+    '<b>Innercup GSM:</b> ±10 gsm per step. Inner liner paper.',
+    '<b>Print GSM:</b> ±1 gsm per step. Print coating layer.',
+    '<b>Kraft GSM:</b> ±1 gsm per step. Kraft ripple layer.',
+  ],
+  formulas: [
+    'Base paper (Innercup+Bottom) = cp0 × (Fan×IcGSM×IcArea + Bottom×BgGSM×BtArea) / origBaseMetric',
+    'Kraft layer cost = kfCost0 × (Fan×newKfGSM) / (6400×origKfGSM)',
+    'Print layer cost = prCost0 × (Fan×newPrGSM) / (6400×origPrGSM)',
+    'Paper(Kraft) = Base + Kraft layer | Paper(Print) = Base + Kraft + Print layers',
+    'Cost = Paper + Cut + Form-Pack + Depre | Price = Cost / ExRate + Margin / (Qty × ExRate)',
+  ],
+  skus: [
+    {n:"4ozA", d:[62,46,62],   ic:210,pr:15,kf:13.75,bg:190, cp0:12.760597, cut:0.172577, fp:13.918029, depre0:1.968846, q20:779, q40:1885, prCost0:1.2500, kfCost0:13.7501, G_metric:16283440210, ki:10518, kb:1662, oz:4},
+    {n:"8ozA", d:[80,57,90],   ic:280,pr:25,kf:20,   bg:210, cp0:27.332641, cut:0.216189, fp:17.284543, depre0:4.231456, q20:430, q40:1041, prCost0:5.0000, kfCost0:20.0003, G_metric:38351221655, ki:19368, kb:2552, oz:8},
+    {n:"10ozA",d:[90,60,95],   ic:320,pr:30,kf:25,   bg:210, cp0:36.503551, cut:0.295213, fp:18.362333, depre0:5.657594, q20:408, q40:989,  prCost0:5.0000, kfCost0:25.0003, G_metric:49879694880, ki:22384, kb:2827, oz:10},
+    {n:"12ozA",d:[90,60,110],  ic:320,pr:35,kf:27.5, bg:210, cp0:40.357438, cut:0.358955, fp:19.583333, depre0:6.259763, q20:335, q40:811,  prCost0:7.5000, kfCost0:27.5005, G_metric:57117924353, ki:25918, kb:2827, oz:12},
+    {n:"16ozA",d:[90,60,136],  ic:320,pr:45,kf:32.5, bg:210, cp0:46.863047, cut:0.425027, fp:22.468667, depre0:7.276265, q20:289, q40:699,  prCost0:12.5000,kfCost0:32.5001, G_metric:69664188775, ki:32044, kb:2827, oz:16},
+    {n:"22ozA",d:[90,60,136],  ic:320,pr:60,kf:45,   bg:210, cp0:57.347832, cut:0.968816, fp:26.275000, depre0:8.810849, q20:223, q40:541,  prCost0:15.0000,kfCost0:45.0025, G_metric:69664188775, ki:32044, kb:2827, oz:22},
+  ],
+  calc: function(s, st){
+    var fan=st.fan||6400, bottom=st.bottom||6800;
+    var icGSM = s.ic + (st.gsm[0]||0);
+    var prGSM = s.pr + (st.gsm[1]||0);
+    var kfGSM = s.kf + (st.gsm[2]||0);
+    var newBaseMetric = fan * icGSM * s.ki + bottom * s.bg * s.kb;
+    var basePaper = s.cp0 * (newBaseMetric / s.G_metric);
+    var kraftRatio = (fan * kfGSM) / (6400 * s.kf);
+    var kraftLayer = s.kfCost0 * kraftRatio;
+    var printRatio = (fan * prGSM) / (6400 * s.pr);
+    var printLayer = s.prCost0 * printRatio;
+    var costPP = basePaper + kraftLayer + printLayer;
+    var costKP = basePaper + kraftLayer;
+    var depreCtn = s.depre0 * (st.depre||1);
+    var cp = costPP + s.cut + s.fp + depreCtn;
+    var cw = costKP + s.cut + s.fp + depreCtn;
+    var mc = (st.margin||10000) / (s.q40 * (st.exrate||6.75));
+    return {bp: cp/(st.exrate||6.75)+mc, bw: cw/(st.exrate||6.75)+mc, cp:basePaper, dc:depreCtn, pc:0, cpr:cp, cwr:cw, mc:mc, rpp:costPP, rkp:costKP};
+  },
+  getSKU: function(){return this.skus[state.skuIdx];},
+  getGSMLabel: function(){var s=this.getSKU(); return s?'GSM \u2014 '+s.n:'GSM Adjustments';},
+  getGSMRows: function(s, st){
+    var ni=s.ic+(st.gsm[0]||0), np=s.pr+(st.gsm[1]||0), nk=s.kf+(st.gsm[2]||0);
+    var di=st.gsm[0]||0, dp=st.gsm[1]||0, dk=st.gsm[2]||0;
+    return '<div class="gsm-row"><div class="gsm-name">Innercup</div><div class="gsm-orig">orig:'+s.ic+'</div><button class="gsm-btn" onclick="changeGSM(0,-10)">−</button><input type="number" class="gsm-val" id="gsmv0" value="'+ni+'" onchange="onGSMInput(0,this.value)"><button class="gsm-btn" onclick="changeGSM(0,10)">+</button><div class="gsm-delta'+(di>0?' plus':di<0?' minus':'')+'">'+(di===0?'—':(di>0?'+':'')+di)+'</div></div>'+
+      '<div class="gsm-row"><div class="gsm-name">Print</div><div class="gsm-orig">orig:'+s.pr+'</div><button class="gsm-btn" onclick="changeGSM(1,-1)">−</button><input type="number" class="gsm-val" id="gsmv1" value="'+np+'" onchange="onGSMInput(1,this.value)"><button class="gsm-btn" onclick="changeGSM(1,1)">+</button><div class="gsm-delta'+(dp>0?' plus':dp<0?' minus':'')+'">'+(dp===0?'—':(dp>0?'+':'')+dp)+'</div></div>'+
+      '<div class="gsm-row"><div class="gsm-name">Kraft</div><div class="gsm-orig">orig:'+s.kf+'</div><button class="gsm-btn" onclick="changeGSM(2,-1)">−</button><input type="number" class="gsm-val" id="gsmv2" value="'+nk+'" onchange="onGSMInput(2,this.value)"><button class="gsm-btn" onclick="changeGSM(2,1)">+</button><div class="gsm-delta'+(dk>0?' plus':dk<0?' minus':'')+'">'+(dk===0?'—':(dk>0?'+':'')+dk)+'</div></div>';
+  },
+  getSkuDesc: function(s){ return 'Dims: '+s.d[0]+'×'+s.d[1]+'×'+s.d[2]+' mm  |  Innercup: '+s.ic+'  |  Print: '+s.pr+'  |  Kraft: '+s.kf+'  |  Bottom: '+s.bg+'  |  500 pcs/ctn'; },
+  get20GPSurcharge: function(oz){
+    if(oz<=4)return 0.2; if(oz<=8)return 0.4; return 0.5;
+  },
+  getColorRate: function(oz){ return oz<=8 ? 0.10 : 0.20; },
+  getRefPrices: function(s){
+    // Compute reference prices for RW
+    var fn=6400,bt=6800,er=6.75,mr=10000;
+    var nbm = fn*s.ic*s.ki + bt*s.bg*s.kb;
+    var bp = s.cp0*(nbm/s.G_metric);
+    var kr = (fn*s.kf)/(6400*s.kf); var kl = s.kfCost0*kr;
+    var prr = (fn*s.pr)/(6400*s.pr); var pl = s.prCost0*prr;
+    var dpr = s.depre0*1.0; var ppu = 1580/s.q40;
+    var rcp = bp+kl+pl+s.cut+s.fp+dpr+ppu;
+    var rck = bp+kl+s.cut+s.fp+dpr+ppu;
+    var rm = 10000/(s.q40*6.75);
+    return {pp: rcp/6.75+rm, pw: rck/6.75+rm};
+  },
+  getExtraPills: function(s, st){
+    return [
+      {label:'Inner Δ:'+((st.gsm[0]||0)>=0?'+':'')+(st.gsm[0]||0),active:(st.gsm[0]||0)!==0},
+      {label:'Print Δ:'+((st.gsm[1]||0)>=0?'+':'')+(st.gsm[1]||0),active:(st.gsm[1]||0)!==0},
+      {label:'Kraft Δ:'+((st.gsm[2]||0)>=0?'+':'')+(st.gsm[2]||0),active:(st.gsm[2]||0)!==0}
+    ];
+  },
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+
+var currentCat = 'pe';
+var state = {
+  params: {},       // will hold param values for current cat
+  skuIdx: 0,
+  gsm: [],          // array of GSM deltas - length varies by cat
+  extraColors: 1,
+  basket: [],       // {skuIdx, type, qty}
+};
+
+function getCat(){ return SKU_DATA[currentCat]; }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CATEGORY SWITCH
+// ═══════════════════════════════════════════════════════════════════════════
+
+function switchCategory(cat){
+  currentCat = cat;
+  var c = getCat();
+  
+  // Theme
+  document.documentElement.style.setProperty('--clr', c.themeColor);
+  document.documentElement.style.setProperty('--clr2', c.themeClr2);
+  document.getElementById('topbar').style.background = c.themeColor;
+  document.getElementById('topIcon').textContent = c.icon;
+  document.getElementById('catLabel').textContent = c.label;
+  
+  // Pill active state
+  document.querySelectorAll('.cat-pill').forEach(function(p){
+    p.classList.toggle('active', p.dataset.cat === cat);
+  });
+  
+  // Tab colors
+  document.querySelectorAll('.tab').forEach(function(t){t.style.color='';t.style.borderBottomColor='';});
+  
+  // Labels
+  document.getElementById('labelPlain').textContent = c.plainLabel;
+  // Update basket type dropdown label
+  var plainOpt = document.querySelector('#basketType option[value="plain"]');
+  if(plainOpt) plainOpt.textContent = c.plainLabel;
+  
+  // Init state for this category
+  var df = c.defaults;
+  state.params = {};
+  Object.keys(df).forEach(function(k){ state.params[k] = df[k]; });
+  state.skuIdx = 0;
+  state.gsm = new Array(getGSMCount(c)).fill(0);
+  state.extraColors = 1;
+  
+  // Rebuild UI
+  buildSkuSelect();
+  buildParamGrid();
+  renderBasket();
+  onSkuChange();
+}
+
+function getGSMCount(c){
+  // Determine GSM row count from first SKU or config
+  if(currentCat === 'pe') return 1;
+  if(currentCat === 'dw') return 2;
+  return 3; // rw
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI BUILDERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+function buildSkuSelect(){
+  var c = getCat();
+  var sel = document.getElementById('skuSel');
+  sel.innerHTML = '';
+  c.skus.forEach(function(s,i){
+    var opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = s.n+' ('+s.d[0]+'×'+s.d[1]+'×'+s.d[2]+' mm)';
+    sel.appendChild(opt);
+  });
+  sel.value = state.skuIdx;
+}
+
+function buildParamGrid(){
+  var c = getCat();
+  var grid = document.getElementById('paramGrid');
+  grid.innerHTML = '';
+  c.params.forEach(function(p){
+    var item = document.createElement('div');
+    item.className = 'param-item';
+    item.innerHTML =
+      '<div class="param-label">'+p.label+'</div>'+
+      '<div class="param-controls">'+
+        '<button class="param-btn" onclick="changeParam(\''+p.key+'\',-1)">−</button>'+
+        '<input type="number" class="param-val" id="pv_'+p.key+'" value="'+(state.params[p.key]||0)+'" step="'+p.step+'" min="'+p.min+'" max="'+p.max+'" onchange="onParamInput(\''+p.key+'\',this.value)">'+
+        '<button class="param-btn" onclick="changeParam(\''+p.key+'\',1)">+</button>'+
+      '</div>';
+    grid.appendChild(item);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EVENTS
+// ═══════════════════════════════════════════════════════════════════════════
+
+function showTab(idx){
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('active',i===idx);});
+  document.querySelectorAll('.page').forEach(function(p,i){p.classList.toggle('active',i===idx);});
+}
+
+function onSkuChange(){
+  state.skuIdx = parseInt(document.getElementById('skuSel').value);
+  var c = getCat();
+  var s = c.skus[state.skuIdx];
+  document.getElementById('skuDims').textContent = c.getSkuDesc(s);
+  updateGSMUI();
+  update20GPNote();
+  updateColorNote();
+  recalc();
+}
+
+function updateGSMUI(){
+  var c = getCat();
+  var s = c.skus[state.skuIdx];
+  document.getElementById('gsmSkLabel').textContent = c.getGSMLabel();
+  document.getElementById('singleGSMRow').innerHTML = c.getGSMRows(s, state);
+}
+
+function changeParam(key, dir){
+  var c = getCat();
+  var p = c.params.find(function(x){return x.key===key;});
+  if(!p) return;
+  var val = (state.params[key]||0) + dir * p.step;
+  val = Math.max(p.min, Math.min(p.max, val));
+  state.params[key] = parseFloat(val.toFixed(p.decimals));
+  document.getElementById('pv_'+key).value = state.params[key];
+  recalc();
+}
+
+function onParamInput(key, rawVal){
+  var c = getCat();
+  var p = c.params.find(function(x){return x.key===key;});
+  if(!p) return;
+  var val = parseFloat(rawVal);
+  if(isNaN(val)) return;
+  val = Math.max(p.min, Math.min(p.max, val));
+  state.params[key] = parseFloat(val.toFixed(p.decimals));
+  document.getElementById('pv_'+key).value = state.params[key];
+  recalc();
+}
+
+function changeGSM(idx, delta){
+  var c = getCat();
+  var s = c.skus[state.skuIdx];
+  var origs = currentCat === 'pe' ? [s.fg] : currentCat === 'dw' ? [s.ig, s.og] : [s.ic, s.pr, s.kf];
+  var n = (origs[idx]||0) + (state.gsm[idx]||0) + delta;
+  var minV = currentCat === 'pe' ? 50 : 1;
+  if(n < minV || n > 600) return;
+  state.gsm[idx] = (state.gsm[idx]||0) + delta;
+  updateGSMUI();
+  recalc();
+}
+
+function onGSMInput(idx, rawVal){
+  var c = getCat();
+  var s = c.skus[state.skuIdx];
+  var origs = currentCat === 'pe' ? [s.fg] : currentCat === 'dw' ? [s.ig, s.og] : [s.ic, s.pr, s.kf];
+  var val = parseInt(rawVal);
+  if(isNaN(val)) return;
+  val = Math.max(1, Math.min(600, val));
+  state.gsm[idx] = val - (origs[idx]||0);
+  updateGSMUI();
+  recalc();
+}
+
+function resetCurrentGSM(){
+  state.gsm = new Array(getGSMCount(getCat())).fill(0);
+  updateGSMUI();
+  recalc();
+}
+
+function onColorToggle(){
+  document.getElementById('colorCountRow').style.display = document.getElementById('togColor').checked ? 'flex' : 'none';
+  recalc();
+}
+
+function changeColor(dir){
+  state.extraColors = Math.max(1, Math.min(10, state.extraColors + dir));
+  document.getElementById('colorCount').textContent = state.extraColors;
+  recalc();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CALCULATION ENGINE
+// ═══════════════════════════════════════════════════════════════════════════
+
+function recalc(){
+  var c = getCat();
+  var s = c.skus[state.skuIdx];
+  var st = {gsm: state.gsm, fan: state.params.fan, wall: state.params.wall, bottom: state.params.bottom,
+            exrate: state.params.exrate, margin: state.params.margin, depre: state.params.depre, pumpe: state.params.pumpe||0};
+  
+  // Category-specific calc
+  var result = c.calc(s, st);
+  
+  // Surcharges
+  var whiteSurcharge = document.getElementById('togWhite').checked ? 0.1 : 0;
+  var gpSurcharge = document.getElementById('tog20gp').checked ? c.get20GPSurcharge(s.oz) : 0;
+  var colorOn = document.getElementById('togColor').checked;
+  var colorSurcharge = colorOn ? state.extraColors * c.getColorRate(s.oz) : 0;
+  var totalSurcharge = whiteSurcharge + gpSurcharge + colorSurcharge;
+  
+  var finalPrint = result.bp + totalSurcharge;
+  var finalWhite = result.bw + totalSurcharge;
+  
+  document.getElementById('pricePrint').textContent = finalPrint.toFixed(4);
+  document.getElementById('priceWhite').textContent = finalWhite.toFixed(4);
+  
+  // Delta vs reference
+  var ref = c.getRefPrices(s);
+  setDelta('deltaPrint', finalPrint - ref.pp);
+  setDelta('deltaWhite', finalWhite - ref.pw);
+  
+  // Cost detail table
+  var tbody = document.getElementById('costTable');
+  tbody.innerHTML = '';
+  var rows = [
+    ['Paper Cost (RMB)', result.cp.toFixed(2)+' RMB'],
+  ];
+  if(currentCat === 'rw'){
+    rows.push(['Kraft Layer (RMB)', '—']);
+    rows.push(['Print Layer (RMB)', '—']);
+  }
+  rows.push(['Print-Cut (RMB)', (s.pc||s.cut||'—').toFixed ? ((s.pc||s.cut||0)).toFixed(2)+' RMB' : '—']);
+  if(currentCat !== 'rw') rows.push(['Form-Pack-Trans (RMB)', (s.fp||0).toFixed(2)+' RMB']);
+  else rows.push(['Form-Pack (RMB)', (s.fp||0).toFixed(2)+' RMB']);
+  rows.push(['Depreciation (RMB)', result.dc.toFixed(2)+' RMB']);
+  if(result.pc>0) rows.push(['PumpE/ctn (RMB)', result.pc.toFixed(2)+' RMB']);
+  rows.push(['-- Print Cost / ctn (RMB)', result.cpr.toFixed(2)+' RMB']);
+  rows.push(['-- '+c.plainLabel+' Cost / ctn (RMB)', result.cwr.toFixed(2)+' RMB']);
+  rows.push(['Margin / ctn (USD)', '+$'+result.mc.toFixed(4)]);
+  rows.push(['Surcharges', totalSurcharge > 0 ? '+$'+totalSurcharge.toFixed(2) : '-']);
+  rows.forEach(function(r){
+    var l=r[0],v=r[1];
+    var tr=document.createElement('tr');
+    if(l.indexOf('--')===0){tr.style.fontWeight='600';tr.style.color=c.themeColor;}
+    tr.innerHTML='<td>'+l.replace('-- ','')+'</td><td>'+v+'</td>';
+    tbody.appendChild(tr);
+  });
+  
+  // Pills
+  var pills = document.getElementById('pillRow');
+  pills.innerHTML = '';
+  var pillDefs = [
+    {label:'White Box', active: document.getElementById('togWhite').checked},
+    {label:'20GP', active: document.getElementById('tog20gp').checked},
+    {label: colorOn ? state.extraColors+' extra color'+(state.extraColors>1?'s':'') : 'Extra Color', active: colorOn},
+  ];
+  c.getExtraPills(s, state).forEach(function(p){ pillDefs.push(p); });
+  pillDefs.forEach(function(p){
+    var span=document.createElement('span');
+    span.className='pill '+(p.active?'active':'inactive');
+    span.textContent=p.label;
+    pills.appendChild(span);
+  });
+  
+  // Qty table
+  var qt = document.getElementById('qtyTable');
+  if(qt){
+    qt.innerHTML = '';
+    var q4 = currentCat==='pe' ? s.q4 : currentCat==='dw' ? s.q4 : s.q40;
+    var q2 = currentCat==='pe' ? s.q2 : currentCat==='dw' ? s.q2 : s.q20;
+    var qrows = [
+      ['40HQ', Math.round(q4)+' ctns'],
+      ['20GP', Math.round(q2)+' ctns'],
+      ['Pcs / Ctn', (s.pcsDisp||500)+' pcs'],
+    ];
+    qrows.forEach(function(r){qt.innerHTML+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';});
+  }
+  
+  update20GPNote();
+}
+
+function setDelta(id, d){
+  var el = document.getElementById(id);
+  if(Math.abs(d) < 0.001){el.textContent='';el.className='price-delta zero';return;}
+  el.textContent = 'Δ '+(d>0?'+':'')+d.toFixed(2);
+  el.className = 'price-delta '+(d>0?'up':'down');
+}
+
+function update20GPNote(){
+  var c=getCat();
+  var s=c.skus[state.skuIdx];
+  document.getElementById('note20gp').textContent = '+$'+c.get20GPSurcharge(s.oz).toFixed(2)+'/ctn for '+s.oz+'oz';
+}
+
+function updateColorNote(){
+  var c=getCat();
+  var s=c.skus[state.skuIdx];
+  document.getElementById('noteColor').textContent = '+$'+c.getColorRate(s.oz).toFixed(2)+' per extra color/ctn';
+}
+
+function resetAll(){
+  var c = getCat();
+  var df = c.defaults;
+  state.params = {};
+  Object.keys(df).forEach(function(k){ state.params[k] = df[k]; });
+  state.gsm = new Array(getGSMCount(c)).fill(0);
+  state.extraColors = 1;
+  state.skuIdx = 0;
+  document.getElementById('skuSel').value = 0;
+  // Rebuild params UI
+  var grid = document.getElementById('paramGrid');
+  c.params.forEach(function(p){
+    var el = document.getElementById('pv_'+p.key);
+    if(el) el.value = df[p.key];
+  });
+  document.getElementById('togWhite').checked = false;
+  document.getElementById('tog20gp').checked = false;
+  document.getElementById('togColor').checked = false;
+  document.getElementById('colorCountRow').style.display = 'none';
+  document.getElementById('colorCount').textContent = '1';
+  updateGSMUI();
+  renderBasket();
+  onSkuChange();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// QUOTATION GENERATION
+// ═══════════════════════════════════════════════════════════════════════════
+
+function showQuotationDialog(){
+  if(state.basket.length === 0){alert('Please add at least one item to the quotation.');return;}
+  document.getElementById('quoteModal').classList.add('show');
+}
+
+function closeQuotationDialog(){
+  document.getElementById('quoteModal').classList.remove('show');
+}
+
+function showQuoteOverlay(htmlContent){
+  var frame = document.getElementById('quoteFrame');
+  if(!frame) return;
+  frame.srcdoc = htmlContent;
+  document.getElementById('quoteOverlay').classList.add('show');
+}
+function closeQuoteOverlay(){
+  document.getElementById('quoteOverlay').classList.remove('show');
+}
+function printQuoteOverlay(){
+  var frame = document.getElementById('quoteFrame');
+  if(!frame || !frame.srcdoc) return;
+  var htmlContent = '<!DOCTYPE html><html>'+frame.srcdoc.replace(/^<!DOCTYPE html>/i,'');
+  var blob = new Blob([htmlContent], {type: 'text/html'});
+  var url = URL.createObjectURL(blob);
+  var win = window.open(url, '_blank');
+  if(win){
+    win.onload = function(){ win.print(); setTimeout(function(){win.close();URL.revokeObjectURL(url);},200); };
+  } else {
+    // Fallback: try printing via iframe directly
+    var doc = frame.contentDocument || frame.contentWindow.document;
+    if(doc) { doc.open(); doc.write(frame.srcdoc); doc.close(); setTimeout(function(){frame.contentWindow.print();},500); }
+  }
+}
+
+// ─── BASKET ───────────────────────────────────────────────────────────────────
+function addToBasket(){
+  var idx = state.skuIdx;
+  var cat = currentCat;
+  var type = document.getElementById('basketType').value;
+  var qty = parseInt(document.getElementById('basketQty').value);
+  if(!qty || qty < 1){alert('Enter a valid quantity.');return;}
+  // Check if same cat+item+type already in basket
+  var existing = state.basket.findIndex(function(item){return item.cat===cat && item.skuIdx===idx && item.type===type;});
+  if(existing >= 0){
+    state.basket[existing].qty += qty;
+  } else {
+    state.basket.push({cat: cat, skuIdx: idx, type: type, qty: qty});
+  }
+  renderBasket();
+}
+
+function removeFromBasket(idx){
+  state.basket.splice(idx, 1);
+  renderBasket();
+}
+
+function clearBasket(){
+  if(state.basket.length === 0) return;
+  if(confirm('Clear all quotation items?')){
+    state.basket = [];
+    renderBasket();
+  }
+}
+
+function updateBasketQty(idx, delta){
+  var item = state.basket[idx];
+  item.qty = Math.max(1, item.qty + delta);
+  renderBasket();
+}
+
+function renderBasket(){
+  var list = document.getElementById('basketList');
+  var totalEl = document.getElementById('basketTotal');
+  var countEl = document.getElementById('basketCount');
+  var amountEl = document.getElementById('basketTotalAmount');
+  
+  if(state.basket.length === 0){
+    list.innerHTML = '<div class="basket-empty">No items added yet. Select a product and click "+ Add"</div>';
+    totalEl.style.display = 'none';
+    return;
+  }
+  
+  var html = '';
+  var grandTotal = 0;
+  state.basket.forEach(function(item, i){
+    var catData = SKU_DATA[item.cat];
+    var s = catData.skus[item.skuIdx];
+    var ref = catData.getRefPrices(s);
+    var up = item.type === 'printed' ? ref.pp : ref.pw;
+    var amt = up * item.qty;
+    grandTotal += amt;
+    var itemTypeLabel = item.type === 'printed' ? '🖨Print' : '⬜' + catData.plainLabel.charAt(0);
+    html += '<div class="basket-item">'+
+      '<div class="basket-item-info">'+
+        '<div class="basket-item-name">['+item.cat.toUpperCase()+'] '+catData.label+' '+s.n+'</div>'+
+        '<div class="basket-item-detail">'+itemTypeLabel+'  |  $'+up.toFixed(4)+'/ctn</div>'+
+      '</div>'+
+      '<div class="basket-qty-ctrl">'+
+        '<button class="basket-qty-btn" onclick="updateBasketQty('+i+',-100)">−</button>'+
+        '<div class="basket-qty-val">'+item.qty+'</div>'+
+        '<button class="basket-qty-btn" onclick="updateBasketQty('+i+',100)">+</button>'+
+      '</div>'+
+      '<div class="basket-price">$'+amt.toFixed(2)+'</div>'+
+      '<button class="basket-rm" onclick="removeFromBasket('+i+')">✕</button>'+
+    '</div>';
+  });
+  list.innerHTML = html;
+  totalEl.style.display = 'block';
+  countEl.textContent = state.basket.length;
+  amountEl.textContent = grandTotal.toFixed(2);
+}
+
+// Special rounding: last decimal digit 0 or 5
+// 0-2→floor; 3-7→.05; 8-9→round up to .00
+function roundPrice(v){
+  var v3 = Math.round(v*1000)/1000;
+  var c = Math.floor(v3*100);
+  var t = Math.round((v3*1000)%10);
+  if(t<=2) return c/100;
+  if(t<=7){var u=Math.floor(c/10),d=c%10;return d<=5?(u*10+5)/100:((u+1)*10)/100;}
+  return Math.ceil(v3*10)/10;
+}
+
+var CAT_SORT = {pe:0, dw:1, rw:2};
+
+// Wall type priority helpers
+function wallPriority(cat){ return cat==='pe' ? 0 : cat==='dw' ? 1 : 2; }
+
+function generateQuotation(){
+  var c = getCat();
+  var customer = document.getElementById('qCustomer').value.trim();
+  if(!customer){alert('Please enter customer company name');return;}
+  var attn = document.getElementById('qAttn').value.trim();
+  var tel = document.getElementById('qTel').value.trim();
+  var dest = document.getElementById('qDest').value.trim();
+  
+  var whiteCarton = document.getElementById('togWhite').checked;
+  var colorOn = document.getElementById('togColor').checked;
+  var exrate = state.params.exrate || 6.75;
+  
+  // Compute prices and build items data with sorting
+  var rawItems = state.basket.map(function(item, i){
+    var catData = SKU_DATA[item.cat];
+    var s = catData.skus[item.skuIdx];
+    var st = {gsm: new Array(3).fill(0), fan: state.params.fan, wall: state.params.wall,
+              bottom: state.params.bottom, exrate: state.params.exrate, margin: state.params.margin,
+              depre: state.params.depre, pumpe: state.params.pumpe||0};
+    var res = catData.calc(s, st);
+    var up = item.type === 'printed' ? res.bp : res.bw;
+    var spec = s.d[0]+'×'+s.d[1]+'×'+s.d[2]+'mm';
+    var q4 = item.cat==='pe' ? s.q4 : item.cat==='dw' ? s.q4 : s.q40;
+    var pcs = s.pcsDisp || 500;
+    spec += '  |  '+pcs+' pcs/ctn  |  '+Math.round(q4)+' ctns/40HQ';
+    
+    // Item/Description format per category
+    var wallType = item.cat==='pe' ? 'single wall' : item.cat==='dw' ? 'double wall' : 'ripple wall';
+    var isPrinted = item.type === 'printed';
+    var name;
+    if(item.cat==='rw' && !isPrinted){
+      name = s.n+' '+wallType+' kraft cup';
+    } else {
+      name = s.n+' '+wallType+' '+(isPrinted?'printed':'white')+' paper cup';
+    }
+    
+    // Material/gsm column per category
+    var gsmDisp;
+    if(item.cat==='pe'){
+      gsmDisp = String(s.fg);
+    } else if(item.cat==='dw'){
+      gsmDisp = s.ig+'+'+s.og;
+    } else {
+      gsmDisp = s.ic+'+120+140';
+    }
+    
+    var roundedUp = roundPrice(up);
+    var roundedAmt = roundedUp * item.qty;
+    
+    return {
+      cat: item.cat,
+      oz: s.oz || 0,
+      name: name,
+      spec: spec,
+      gsmDisp: gsmDisp,
+      qty: item.qty,
+      up: roundedUp,
+      amt: roundedAmt
+    };
+  });
+  
+  // Sort by wall type (single→double→ripple), then by oz
+  rawItems.sort(function(a, b){
+    var wa = wallPriority(a.cat), wb = wallPriority(b.cat);
+    if(wa !== wb) return wa - wb;
+    return a.oz - b.oz;
+  });
+  
+  // Re-number after sorting
+  var items = rawItems.map(function(it, i){ it.no = i+1; return it; });
+  
+  var grandTotal = items.reduce(function(s, i){return s + i.amt;}, 0);
+  
+  var today = new Date();
+  var y=today.getFullYear(), m=String(today.getMonth()+1).padStart(2,'0'), d=String(today.getDate()).padStart(2,'0');
+  var dateStr = d+'/'+m+'/'+(y%100);
+  var vu = new Date(today); vu.setDate(vu.getDate()+30);
+  var vuStr = String(vu.getDate()).padStart(2,'0')+'/'+String(vu.getMonth()+1).padStart(2,'0')+'/'+(vu.getFullYear()%100);
+  var qno = 'Q-'+(y%100)+m+d+'-MIX'+String(state.basket.length).padStart(2,'0');
+  
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Quotation - '+qno+'</title>';
+  html += '<style>@page{size:A4;margin:15mm 5mm 10mm 5mm;}';
+  html += '*{box-sizing:border-box;margin:0;padding:0;}';
+  html += 'body{font-family:Arial,sans-serif;color:#333;padding:20px 30px;max-width:800px;margin:0 auto;}';
+  html += '.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}';
+  html += '.co-name{font-size:20px;font-weight:700;color:#1F4E79;}';
+  html += '.co-detail{font-size:11px;color:#666;margin-top:2px;}';
+  html += '.title-bar{background:#1F4E79;color:#fff;text-align:center;padding:12px 0;font-size:22px;font-weight:700;letter-spacing:4px;margin:10px 0 14px}';
+  html += '.cat-badge{display:inline-block;background:'+c.themeColor+';color:#fff;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}';
+  html += 'table.info{width:100%;font-size:12px;margin-bottom:12px;}';
+  html += 'table.info td{padding:3px 8px 3px 0;vertical-align:top;}';
+  html += 'table.info .lb{font-weight:600;color:#1F4E79;white-space:nowrap;}';
+  html += 'table.items{width:100%;border-collapse:collapse;margin:12px 0 8px;}';
+  html += 'table.items th{background:#1F4E79;color:#fff;font-size:11px;font-weight:600;padding:8px 6px;text-align:center;border:1px solid #1F4E79}';
+  html += 'table.items td{padding:8px 6px;font-size:12px;text-align:center;border:1px solid #ccc;}';
+  html += 'table.items tr:nth-child(even){background:#f5f8fc}';
+  html += 'table.items .in{font-weight:600;color:#1F4E79;}';
+  html += '.tr-total{border-top:2px solid #1F4E79;background:#f5f8fc;font-size:14px;font-weight:700}';
+  html += '.tr-total td{padding:10px}';
+  html += '.sec-title{font-size:13px;font-weight:700;color:#1F4E79;margin-top:16px;margin-bottom:6px;border-bottom:2px solid #1F4E79;padding-bottom:3px;}';
+  html += 'table.tterms{width:100%;font-size:11px;}';
+  html += 'table.tterms td{padding:3px 10px 3px 0;vertical-align:top;}';
+  html += 'table.tterms .tl{font-weight:600;color:#1F4E79;white-space:nowrap;}';
+  html += '.sig{display:flex;justify-content:space-between;margin-top:24px;padding-top:12px;}';
+  html += '.sig .sl{width:200px;border-bottom:1px solid #999;padding-bottom:3px;margin-top:6px;}';
+  html += '.sig .slb{font-size:11px;font-weight:600;color:#1F4E79;}';
+  html += '.footer{text-align:center;font-size:9px;color:#999;margin-top:24px;border-top:1px solid #ddd;padding-top:10px;}';
+  html += '.np{text-align:center;margin-bottom:14px;}';
+  html += '.np button{background:#1F4E79;color:#fff;border:none;padding:8px 20px;border-radius:5px;font-size:13px;cursor:pointer;margin:3px;}';
+  html += '@media print{.np{display:none!important;}}';
+  html += '</style></head><body>';
+  html += '<div class="np"><button onclick="window.print()">🖨️ Print / Save PDF</button> <button onclick="window.close()">Close</button></div>';
+  html += '<div class="header"><div><div class="co-name">Juxian Hengyu Flying Dragon Industry and Trade Co., Ltd</div>';
+  html += '<div class="co-detail">No.76 Fumin Road, Liuguanzhuang Town, Ju County, Shandong, China 276512</div>';
+  html += '<div class="co-detail">Web: https://papercups.en.alibaba.com/</div></div>';
+  // Show category badges for all unique categories in basket
+  var catsInBasket = {};
+  state.basket.forEach(function(item){catsInBasket[item.cat]=true;});
+  var catKeys = Object.keys(catsInBasket);
+  var badges = catKeys.map(function(cc){return '<span class="cat-badge" style="background:'+SKU_DATA[cc].themeColor+'">'+SKU_DATA[cc].label+' Cup</span>';});
+  html += '<div style="text-align:right;">'+badges.join(' ')+'</div></div>';
+  html += '<div class="title-bar">Q U O T A T I O N</div>';
+  
+  html += '<table class="info"><tr><td style="width:50%;"><table>';
+  html += '<tr><td class="lb">Quotation No.:</td><td>'+qno+'</td></tr>';
+  html += '<tr><td class="lb">Date:</td><td>'+dateStr+'</td></tr>';
+  html += '<tr><td class="lb">Valid Until:</td><td>'+vuStr+'</td></tr>';
+  html += '<tr><td class="lb">To:</td><td>'+customer+'</td></tr>';
+  if(attn) html += '<tr><td class="lb">Attn:</td><td>'+attn+'</td></tr>';
+  if(tel) html += '<tr><td class="lb">Tel:</td><td>'+tel+'</td></tr>';
+  html += '</table></td><td style="text-align:right;"><table>';
+  html += '<tr><td class="lb">Port of Loading:</td><td>Qingdao, China</td></tr>';
+  html += '<tr><td class="lb">Port of Destination:</td><td>'+(dest||'[ To be confirmed ]')+'</td></tr>';
+  html += '<tr><td class="lb">Payment:</td><td>T/T 30% deposit, 70% against B/L</td></tr>';
+  html += '<tr><td class="lb">Delivery:</td><td>15-20 days after deposit</td></tr>';
+  html += '<tr><td class="lb">Price Basis:</td><td>FOB Qingdao</td></tr>';
+  html += '</table></td></tr></table>';
+  
+  // Build items table rows with Material/gsm column
+  html += '<table class="items"><tr><th style="width:36px;">No.</th><th>Item / Description</th><th>Specification</th><th>Material/gsm</th><th style="width:65px;">Qty</th><th style="width:40px;">Unit</th><th style="width:90px;">Unit Price (USD)</th><th style="width:100px;">Amount (USD)</th></tr>';
+  items.forEach(function(it){
+    html += '<tr><td>'+it.no+'</td><td class="in" style="text-align:left;font-size:12px;">'+it.name+'</td><td style="font-size:11px;">'+it.spec+'</td><td>'+it.gsmDisp+'</td><td>'+it.qty.toLocaleString()+'</td><td>ctn</td><td style="font-weight:600;">$ '+it.up.toFixed(2)+'</td><td style="font-weight:600;color:#1F4E79;">$ '+it.amt.toFixed(2)+'</td></tr>';
+  });
+  html += '<tr><td colspan="8" style="border:none;padding:2px;">&nbsp;</td></tr>';
+  html += '<tr class="tr-total"><td colspan="7" style="text-align:right;padding-right:14px;color:#000;">Total Value (USD)</td><td style="text-align:center;color:#1F4E79;font-weight:700;">$ '+grandTotal.toFixed(2)+'</td></tr></table>';
+  
+  html += '<div class="sec-title">Terms & Conditions</div>';
+  html += '<table class="tterms"><tr><td class="tl">Delivery:</td><td>15-20 days after receipt of deposit</td></tr>';
+  html += '<tr><td class="tl">MOQ:</td><td>50,000 pcs per item</td></tr>';
+  html += '<tr><td class="tl">Packing:</td><td>Yellow kraft carton with barcode sticker on inner bags'+(whiteCarton?' (White carton)':'')+'</td></tr>';
+  html += '<tr><td class="tl">Payment:</td><td>T/T 30% deposit, 70% against copy of B/L</td></tr>';
+  html += '</table>';
+  
+  html += '<div class="sig"><div><div class="slb">Authorized Signature:</div><div class="sl" style="font-family:\'Brush Script MT\',\'Edwardian Script ITC\',\'Vladimir Script\',cursive;font-size:22px;text-align:center;padding-top:2px;border-bottom:2px solid #333;">Kevin Wang</div></div>';
+  html += '<div><div class="slb">Date:</div><div class="sl" style="text-align:center;">'+dateStr+'</div></div></div>';
+  html += '<div class="footer">Generated by Cup Quotation 2026 | Juxian Hengyu Flying Dragon Industry and Trade Co., Ltd</div>';
+  html += '</body></html>';
+  
+  // 用 iframe 在当前页面展示报价单（不受弹窗拦截限制）
+  showQuoteOverlay(html);
+  closeQuotationDialog();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+
+window.onload = function(){
+  switchCategory('pe');
+  // Update notes
+  var c = getCat();
+  document.getElementById('notesList').innerHTML = c.notes.map(function(n){return '<li>'+n+'</li>';}).join('');
+  document.getElementById('formulaList').innerHTML = c.formulas.map(function(f){return '<li>'+f+'</li>';}).join('');
+};
+
+// Also update notes when switching categories
+var origSwitch = switchCategory;
+switchCategory = function(cat){
+  origSwitch(cat);
+  var c = getCat();
+  document.getElementById('notesList').innerHTML = c.notes.map(function(n){return '<li>'+n+'</li>';}).join('');
+  document.getElementById('formulaList').innerHTML = c.formulas.map(function(f){return '<li>'+f+'</li>';}).join('');
+};
+</script>
+</body>
+</html>
